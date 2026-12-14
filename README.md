@@ -25,4 +25,16 @@
   <li>Claude</li>
 </ul>
 
+
+# 🤖 :: Uso da IA no Projeto
+<ul>
+  <li>Leitura e roteirização do documento do projeto final, para divisão de papéis entre os membros</li>
+  <li>Sugestão de mudanças e melhorias em partes do código</li>
+  <li>Tirar dúvidas acerca de tópicos específicos</li>
+</ul>
+
+
+
 </div>
+
+
