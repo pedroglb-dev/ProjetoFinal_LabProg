@@ -55,8 +55,9 @@
 # 🤖 :: Uso da IA no Projeto
 <ul>
   <li>Leitura e roteirização do documento do projeto final, para divisão de papéis entre os membros</li>
-  <li>Sugestão de mudanças e melhorias em partes do código</li>
+  <li>Geração de código e melhorias</li>
   <li>Tirar dúvidas acerca de tópicos específicos</li>
+  <li>Detalhes no README.md</li>
 </ul>
 
 
