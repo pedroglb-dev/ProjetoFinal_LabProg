@@ -1,3 +1,11 @@
+/*********************************************************/
+/* Aluno: Pedro Henrique Lopes Sá de Farias              */
+/* Matricula: 20261045050299                             */
+/* Avaliacao 04: Trabalho Final                          */
+/* 04.505.23 - 2026.2 - Prof. Daniel Ferreira            */
+/* Compilador: gcc versao MinGW-W64 x86_64-ucrt-posix-seh*/
+/*********************************************************/
+
 <div align="center">
 <h1>Projeto Final Lab Prog</h1>
 
