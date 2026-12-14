@@ -7,7 +7,7 @@ void readPGMImage(struct pgm *pio, char *filename){
 	FILE *fp;
 	char ch;
 
-	if (!(fp = fopen(filename,"r"))){
+	if (!(fp = fopen(filename,"rb"))){
 		perror("Erro.");
 		exit(1);
 	}
