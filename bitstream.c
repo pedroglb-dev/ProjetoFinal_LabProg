@@ -1,3 +1,8 @@
+// Aluno: Gustavo Menezes Lima Marques
+// Matricula: 20261045050140
+// Avaliacao 04: Trabalho final
+// 04.505.23 - 2026.2 - Prof. Daniel Ferreira
+// Compilador: gcc 15.2.0 - 16ubuntu1
 #include <stdlib.h>
 #include "lib/bitstream.h"
 
