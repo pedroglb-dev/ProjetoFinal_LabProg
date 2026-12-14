@@ -5,57 +5,72 @@
 // Compilador: gcc 15.2.0 - 16ubuntu1
 #include <stdio.h>
 #include <stdlib.h>
-#include "lib/bitstream.h"
-#include "lib/pgm.h"
+#include "btc.h"
+#include "pgm.h"
 
 int main(int argc, char *argv[]) {
+    FILE *entrada;
+    long tamanho_arquivo;
+    unsigned char *dados;
+    unsigned char *pixels = NULL;
+    int lado = 0;
+    char erro[128] = "";
+    struct pgm imagem_reconstruida;
+
     if (argc != 3) {
         fprintf(stderr, "Uso: %s <entrada.bin> <reconstruida.pgm>\n", argv[0]);
         return 1;
     }
 
-    Bitstream *bs = abrir_bitstream(argv[1], 'r');
-    if (!bs) {
+    entrada = fopen(argv[1], "rb");
+    if (!entrada) {
         perror("Erro ao abrir o arquivo de bitstream");
         return 1;
     }
 
-    int lado = 128 << ler_bits(bs, 2);
-    int tamanho_bloco = 1 << ler_bits(bs, 3);
-    ler_bits(bs, 3);
+    if (fseek(entrada, 0, SEEK_END) != 0) {
+        fclose(entrada);
+        fprintf(stderr, "Erro ao ler o tamanho do bitstream.\n");
+        return 1;
+    }
+    tamanho_arquivo = ftell(entrada);
+    if (tamanho_arquivo < 0) {
+        fclose(entrada);
+        fprintf(stderr, "Erro ao ler o tamanho do bitstream.\n");
+        return 1;
+    }
+    rewind(entrada);
 
-    struct pgm imagem_reconstruida;
+    dados = (unsigned char *)malloc((size_t)(tamanho_arquivo > 0 ? tamanho_arquivo : 1));
+    if (!dados) {
+        fclose(entrada);
+        fprintf(stderr, "Erro ao alocar memoria para o bitstream.\n");
+        return 1;
+    }
+
+    if (tamanho_arquivo > 0 && fread(dados, 1, (size_t)tamanho_arquivo, entrada) != (size_t)tamanho_arquivo) {
+        fclose(entrada);
+        free(dados);
+        fprintf(stderr, "Erro ao ler o arquivo de bitstream.\n");
+        return 1;
+    }
+    fclose(entrada);
+
+    if (btc_decodificar(dados, (size_t)tamanho_arquivo, &pixels, &lado, erro, (int)sizeof(erro)) < 0) {
+        fprintf(stderr, "Erro na decodificacao: %s\n", erro);
+        free(dados);
+        return 1;
+    }
+    free(dados);
+
     imagem_reconstruida.tipo = 5;
     imagem_reconstruida.c = lado;
     imagem_reconstruida.r = lado;
     imagem_reconstruida.mv = 255;
-    imagem_reconstruida.pData = (unsigned char *)malloc((size_t)lado * (size_t)lado * sizeof(unsigned char));
-
-    if (!imagem_reconstruida.pData) {
-        perror("Erro ao alocar memoria para a imagem reconstruida");
-        fechar_bitstream(bs);
-        return 1;
-    }
-
-    for (int y = 0; y < lado; y += tamanho_bloco) {
-        for (int x = 0; x < lado; x += tamanho_bloco) {
-            unsigned char tom_alto = (unsigned char)ler_bits(bs, 8);
-            unsigned char tom_baixo = (unsigned char)ler_bits(bs, 8);
-
-            for (int by = 0; by < tamanho_bloco; by++) {
-                for (int bx = 0; bx < tamanho_bloco; bx++) {
-                    int bit = ler_bit(bs);
-                    int indice = (y + by) * lado + (x + bx);
-                    imagem_reconstruida.pData[indice] = (bit == 1) ? tom_alto : tom_baixo;
-                }
-            }
-        }
-    }
-
-    fechar_bitstream(bs);
+    imagem_reconstruida.pData = pixels;
 
     writePGMImage(&imagem_reconstruida, argv[2]);
-    free(imagem_reconstruida.pData);
+    free(pixels);
 
     return 0;
 }

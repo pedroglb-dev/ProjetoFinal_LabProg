@@ -12,6 +12,7 @@
 #include "btc.h"
 
 int main(int argc, char **argv){
+    struct pgm img;
     ParametrosBTC parametros;
     EstatisticasBTC est;
     unsigned char *pixels = NULL;
@@ -30,10 +31,16 @@ int main(int argc, char **argv){
         return 1;
     }
 
-    if(pgm_ler(argv[1], &largura, &altura, &maxval, &pixels) != 0){
-        fprintf(stderr, "Erro: nao foi possivel ler a imagem PGM %s.\n", argv[1]);
+    readPGMImage(&img, argv[1]);
+    if(img.tipo != 2 && img.tipo != 5){
+        fprintf(stderr, "Erro: formato PGM nao suportado.\n");
+        free(img.pData);
         return 1;
     }
+    largura = img.c;
+    altura = img.r;
+    maxval = img.mv;
+    pixels = img.pData;
     if(largura != altura || !btc_lado_valido(largura)){
         fprintf(stderr, "Erro: a imagem deve ser quadrada com lado 128, 256, 512 ou 1024 (recebida %dx%d).\n",
                 largura, altura);

@@ -91,3 +91,69 @@ void fechar_bitstream(Bitstream *bs) {
     fclose(bs->arquivo);
     free(bs);
 }
+
+int eb_iniciar(EscritorBits *eb) {
+    eb->capacidade = 64;
+    eb->tamanho = 0;
+    eb->buffer = 0;
+    eb->bits = 0;
+    eb->dados = (unsigned char *)malloc(eb->capacidade);
+    return eb->dados == NULL ? -1 : 0;
+}
+
+void eb_escrever(EscritorBits *eb, unsigned int valor, int quantidade_bits) {
+    for (int i = quantidade_bits - 1; i >= 0; i--) {
+        eb->buffer = (unsigned char)((eb->buffer << 1) | ((valor >> i) & 1u));
+        eb->bits++;
+        if (eb->bits == 8) {
+            if (eb->tamanho == eb->capacidade) {
+                size_t nova_cap = eb->capacidade * 2;
+                unsigned char *novo = (unsigned char *)realloc(eb->dados, nova_cap);
+                if (novo == NULL) {
+                    return;
+                }
+                eb->dados = novo;
+                eb->capacidade = nova_cap;
+            }
+            eb->dados[eb->tamanho++] = eb->buffer;
+            eb->buffer = 0;
+            eb->bits = 0;
+        }
+    }
+}
+
+void eb_liberar(EscritorBits *eb) {
+    free(eb->dados);
+    eb->dados = NULL;
+    eb->tamanho = 0;
+    eb->capacidade = 0;
+}
+
+void lb_iniciar(LeitorBits *lb, const unsigned char *dados, size_t tamanho) {
+    lb->dados = dados;
+    lb->tamanho = tamanho;
+    lb->pos = 0;
+    lb->buffer = 0;
+    lb->bits = 0;
+    lb->estourou = 0;
+}
+
+unsigned int lb_ler(LeitorBits *lb, int quantidade_bits) {
+    unsigned int valor = 0;
+
+    for (int i = 0; i < quantidade_bits; i++) {
+        if (lb->bits == 0) {
+            if (lb->pos >= lb->tamanho) {
+                lb->estourou = 1;
+                valor <<= 1;
+                continue;
+            }
+            lb->buffer = lb->dados[lb->pos++];
+            lb->bits = 8;
+        }
+        lb->bits--;
+        valor = (valor << 1) | (unsigned int)((lb->buffer >> lb->bits) & 1u);
+    }
+
+    return valor;
+}
