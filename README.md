@@ -5,6 +5,8 @@
 /* 04.505.23 - 2026.2 - Prof. Daniel Ferreira            */
 /* Compilador: gcc versao MinGW-W64 x86_64-ucrt-posix-seh*/
 -->
+
+<!--
 /*********************************************************/
 /* Aluno: Pedro Gilson Lima Brilhante
 */
@@ -17,6 +19,7 @@
 /* Compilador:gcc (GCC) 16.2.1 20261029 (Red Hat 16.2.1-3)
 */
 /*********************************************************/
+-->
 
 
 <div align="center">
