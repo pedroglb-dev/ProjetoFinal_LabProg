@@ -54,3 +54,9 @@ dkms.conf
 
 # debug information files
 *.dwo
+
+# Images PGM and results
+*.pgm
+imagens_pgm/
+resultados.csv
+
